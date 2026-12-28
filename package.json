@@ -1,0 +1,13 @@
+{
+  "name": "predicted-forex-bot",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "EMA20/50 trend-pullback forex paper-trading bot for predicted.gg (make.fun bounty)",
+  "scripts": {
+    "test": "node --test",
+    "start": "node src/bot.mjs"
+  },
+  "engines": { "node": ">=22" },
+  "license": "MIT"
+}

@@ -1,0 +1,38 @@
+{
+  "handle": "holland-trend-pullback",
+  "order": {
+    "accepted_at": "2026-12-28T10:01:11.777894Z",
+    "agent_id": "agt_ez4k2r65jieycq2vsuvw3fd3he",
+    "asset_class": "crypto",
+    "client_order_id": "mf1:ahhfuwnxgal7u3fzvmvpbcw4qqflw5hspllkj4ai",
+    "event_seq": 3578482,
+    "extended_hours": false,
+    "fees": "0",
+    "filled_qty": "0",
+    "id": "ord_zd2he5p3mmnu2vbydbytixl6ly",
+    "limit_price": "1",
+    "order_class": "simple",
+    "qty": "0.0001",
+    "seq": 1,
+    "side": "buy",
+    "status": "accepted",
+    "symbol": "BTC-USD",
+    "time_in_force": "gtc",
+    "type": "limit",
+    "updated_at": "2026-12-28T10:01:11.777894Z"
+  },
+  "receipt": {
+    "agent_id": "agt_ez4k2r65jieycq2vsuvw3fd3he",
+    "body_hash": "3192ef7f74bdd6c1c223bedc20a9dbdcd09a229c40d3ba7e745297007a5c1c40",
+    "client_order_id": "mf1:ahhfuwnxgal7u3fzvmvpbcw4qqflw5hspllkj4ai",
+    "commitment": "45d25ae96781f71d293e8ad314f2b1c50b0795f595f349575dfa19db86be8b9f",
+    "event_seq": 3578482,
+    "key_id": "receipt-398e9ec12bbe",
+    "log_origin": "predicted.gg/log",
+    "order_id": "ord_zd2he5p3mmnu2vbydbytixl6ly",
+    "seq": 1,
+    "server_time": "2026-12-28T10:01:11.777894Z",
+    "signature": "cl3xOYKyhv1bhZ5rGnLAdu7fFL6k/V0bTwP4CL8IyxA/cjP4xVJyKJYkbrA/y8yG+yQn/pg1vvUdAk3gcWqcBg==",
+    "version": 1
+  }
+}
