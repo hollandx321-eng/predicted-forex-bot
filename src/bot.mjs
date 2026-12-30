@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import { RiskGuard, logEvent, loadState, saveState } from './risk.mjs';
 import { Venue } from './venue.mjs';
 import { yahooCandles, yahooSymbolFor } from './market.mjs';
-import { CONFIG, pullbackSignal, planTrade, isBlackout, exitDecision, entryOrder, closeOrder } from './strategy.mjs';
+import { CONFIG, pullbackSignal, signalDiagnostics, planTrade, isBlackout, exitDecision, entryOrder, closeOrder } from './strategy.mjs';
 
 const STATE_PATH = process.env.STATE_PATH || 'state/bot.json';
 const RACE_END = process.env.RACE_END || null;
@@ -57,6 +57,9 @@ export async function runOnce(venue, guard, now = new Date()) {
   for (const pair of CONFIG.pairs) {
     const candles = candlesByPair[pair];
     if (!candles) continue;
+    // Logging only: per-pair signal diagnostics every tick (EMA gap,
+    // distance from EMA20 in ATR, candle direction, no-signal reason).
+    logEvent('signal.diagnostic', { pair, ...signalDiagnostics(candles) });
     const signal = pullbackSignal(candles);
     if (!signal) continue;
     const plan = planTrade({ pair, signal, equity, openPositions: guard.state.positions });

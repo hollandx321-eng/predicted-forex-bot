@@ -21,6 +21,47 @@ export const CONFIG = {
 export function basePair(pair) { return pair.split('.')[0]; }
 export function pipSize(pair) { return basePair(pair) === 'USD-JPY' ? 0.01 : 0.0001; }
 
+// Logging-only diagnostics for the pullback signal: EMA gap, distance from
+// EMA20 in ATR units, and candle direction, plus why no signal fired.
+// Mirrors pullbackSignal's inputs/thresholds for reporting; it never
+// influences the signal, gates, sizing, or risk.
+export function signalDiagnostics(candles, config = CONFIG) {
+  const base = { candles: candles?.length ?? 0 };
+  if (!candles || candles.length < 60) return { ...base, reason: 'insufficient_candles', signal: null };
+  const closes = candles.map(c => c.close);
+  const fast = ema(closes, 20), slow = ema(closes, 50);
+  const a = atr(candles, 14);
+  const last = candles[candles.length - 1];
+  const prev = candles[candles.length - 2];
+  const candleDirection = last.close > last.open ? 'up' : last.close < last.open ? 'down' : 'flat';
+  const closeVsPrev = last.close > prev.close ? 'up' : last.close < prev.close ? 'down' : 'flat';
+  if (fast == null || slow == null || !a) {
+    return { ...base, emaFast: fast, emaSlow: slow, atr: a ?? null, lastClose: last.close,
+             candleDirection, closeVsPrev, reason: 'missing_indicator', signal: null };
+  }
+  const emaGap = fast - slow;
+  const distanceFromFast = last.close - fast;
+  const trend = fast > slow ? 'up' : fast < slow ? 'down' : 'flat';
+  const nearFast = Math.abs(distanceFromFast) <= 0.8 * a;
+  let signal = null, reason;
+  if (!nearFast) reason = 'too_far_from_ema20';
+  else if (fast > slow && last.close > last.open && last.close > prev.close) { signal = 'long'; reason = 'signal_long'; }
+  else if (fast < slow && last.close < last.open && last.close < prev.close) { signal = 'short'; reason = 'signal_short'; }
+  else reason = 'no_pullback_candle';
+  return {
+    ...base,
+    emaFast: fast, emaSlow: slow,
+    emaGap, emaGapAtr: Number((emaGap / a).toFixed(4)),
+    atr: a, lastClose: last.close,
+    distanceFromEma20: distanceFromFast,
+    distanceFromEma20Atr: Number((distanceFromFast / a).toFixed(4)),
+    absDistanceFromEma20Atr: Number((Math.abs(distanceFromFast) / a).toFixed(4)),
+    nearEma20: nearFast, maxDistanceAtr: 0.8,
+    trend, candleDirection, closeVsPrev,
+    reason, signal,
+  };
+}
+
 // Pullback signal: EMA20 above EMA50 (uptrend), price pulled back near EMA20,
 // last candle closes back in the trend direction. Mirror for downtrend.
 export function pullbackSignal(candles, config = CONFIG) {

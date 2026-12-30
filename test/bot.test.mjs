@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { RiskGuard } from '../src/risk.mjs';
-import { CONFIG, pullbackSignal, planTrade, isBlackout, spreadTooWide, exitDecision, entryOrder } from '../src/strategy.mjs';
+import { CONFIG, pullbackSignal, signalDiagnostics, planTrade, isBlackout, spreadTooWide, exitDecision, entryOrder } from '../src/strategy.mjs';
 
 const guard = () => new RiskGuard({ dailyStopPct: 0.75, weeklyStopPct: 2, allowedAssetClass: 'fx' });
 
@@ -56,6 +56,25 @@ test('pullback signal fires long in an uptrend pullback', () => {
   assert.ok(signal, 'expected a signal');
   assert.equal(signal.direction, 'long');
   assert.ok(signal.stopDistance > 0);
+});
+
+test('signalDiagnostics mirrors pullbackSignal and reports EMA gap / ATR distance / candle direction', () => {
+  const candles = uptrendPullbackCandles();
+  const diag = signalDiagnostics(candles);
+  assert.equal(diag.signal, pullbackSignal(candles).direction);
+  assert.equal(diag.reason, 'signal_long');
+  assert.equal(diag.trend, 'up');
+  assert.ok(diag.emaGap > 0 && diag.emaGapAtr > 0);
+  assert.ok(diag.absDistanceFromEma20Atr <= 0.8);
+  assert.equal(diag.candleDirection, 'up');
+  assert.equal(diag.closeVsPrev, 'up');
+  // No-signal cases explain themselves without firing.
+  assert.equal(signalDiagnostics(candles.slice(0, 30)).reason, 'insufficient_candles');
+  const far = uptrendPullbackCandles();
+  far[far.length - 1] = { ...far[far.length - 1], open: 1.20, high: 1.201, low: 1.199, close: 1.2005 };
+  const farDiag = signalDiagnostics(far);
+  assert.equal(farDiag.signal, null);
+  assert.equal(pullbackSignal(far), null);
 });
 
 test('planTrade caps risk at 0.25% and target at >=1.2R', () => {
